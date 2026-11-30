@@ -2,7 +2,7 @@
 
 用 overlay 字体补上 base 缺失的码位，产出一份合并字体的小工具。
 
-与具体字体相关的值在 `presets/<name>.toml`。仓库自带一个生产用例：JetBrainsMono NFM + LXGWWenKaiMono → `JBWenKaiMono NFM`。
+与具体字体相关的值在 `presets/<name>.toml`。仓库自带一个生产用例：JetBrainsMono NFM + LXGWWenKaiMono → `JBWenKaiMonoNFM`。
 
 ## 使用方式
 

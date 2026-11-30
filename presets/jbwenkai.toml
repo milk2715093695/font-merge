@@ -9,10 +9,10 @@ base = "JetBrainsMonoNerdFontMono-{style}.ttf"
 overlay = "LXGWWenKaiMono-{style}.ttf"
 
 [output]
-family = "JBWenKaiMono NFM"
-full_name = "JBWenKaiMono Nerd Font Mono"
-postscript = "JBWenKaiMono"
-file = "JBWenKaiMonoNerdFontMono-{style}.ttf"
+family = "JBWenKaiMonoNFM"
+full_name = "JBWenKaiMonoNFM"
+postscript = "JBWenKaiMonoNFM"
+file = "JBWenKaiMonoNFM-{style}.ttf"
 version = "Version 2.304; NerdFonts 3.5.1; LXGWWenKaiMono 1.530"
 copyright_append = "Modified 2026: CJK glyphs merged from LXGW WenKai Mono."
 
