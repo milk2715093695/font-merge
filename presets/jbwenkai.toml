@@ -1,0 +1,29 @@
+# JBWenKai：JetBrainsMono Nerd Font Mono 为基底，叠 LXGW WenKai Mono 的 CJK。
+name = "jbwenkai"
+
+out_dir = "build"
+
+[sources]
+dirs = ["~/Library/Fonts"]
+base = "JetBrainsMonoNerdFontMono-{style}.ttf"
+overlay = "LXGWWenKaiMono-{style}.ttf"
+
+[output]
+family = "JBWenKaiMono NFM"
+full_name = "JBWenKaiMono Nerd Font Mono"
+postscript = "JBWenKaiMono"
+file = "JBWenKaiMonoNerdFontMono-{style}.ttf"
+version = "Version 2.304; NerdFonts 3.5.1; LXGWWenKaiMono 1.530"
+copyright_append = "Modified 2026: CJK glyphs merged from LXGW WenKai Mono."
+
+[[styles]]
+style = "Light"
+weight = 300
+
+[[styles]]
+style = "Regular"
+weight = 400
+
+[[styles]]
+style = "Medium"
+weight = 500

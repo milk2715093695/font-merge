@@ -1,0 +1,6 @@
+build/
+build-*/
+compare.png
+.venv/
+__pycache__/
+.DS_Store

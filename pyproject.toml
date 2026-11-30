@@ -1,0 +1,6 @@
+[project]
+name = "font-merge"
+version = "0.1.0"
+description = "用 overlay 字体补上 base 缺失的码位。"
+requires-python = ">=3.10"
+dependencies = ["fonttools>=4.50"]
