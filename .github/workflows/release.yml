@@ -94,7 +94,7 @@ jobs:
         run: |
           tag="${{ inputs.tag }}"
           [ -n "$tag" ] || tag="v$(date -u +%Y.%m.%d)"
-          gh release create "$tag" \
-            build/scaled/JBWenKaiMonoNF-*.ttf build/plain/JBWenKaiNF-*.ttf build/SHA256SUMS LICENSES/*.txt \
-            --title "$tag" \
-            --notes "JetBrains Mono Nerd Font + LXGW WenKai Mono（LXGW $LXGW_VERSION / Nerd Fonts $NERD_VERSION）；JBWenKaiMonoNerdFont 8 档，拉丁与图标 500、CJK 1000；JBWenKaiNerdFont 8 档，原样拼接，拉丁与图标 600、CJK 1000。"
+          notes="JetBrains Mono Nerd Font + LXGW WenKai Mono（LXGW $LXGW_VERSION / Nerd Fonts $NERD_VERSION）；JBWenKaiMonoNerdFont 8 档，拉丁与图标 500、CJK 1000；JBWenKaiNerdFont 8 档，原样拼接，拉丁与图标 600、CJK 1000。"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "$tag" --notes "$notes"
+          gh release edit "$tag" --notes "$notes"
+          gh release upload "$tag" build/scaled/JBWenKaiMonoNF-*.ttf build/plain/JBWenKaiNF-*.ttf build/SHA256SUMS LICENSES/*.txt --clobber
