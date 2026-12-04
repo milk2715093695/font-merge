@@ -78,8 +78,4 @@ jobs:
           gh release create "$tag" \
             build/scaled/JBWenKai*.ttf build/scaled/SHA256SUMS LICENSES/*.txt \
             --title "$tag" \
-            --notes "JetBrains Mono Nerd Font + LXGW WenKai Mono（LXGW $LXGW_VERSION / Nerd Fonts $NERD_VERSION），8 个字重：Thin/ExtraLight/Light/Regular/Medium/SemiBold/Bold/ExtraBold。
-
-拉丁与 Nerd 图标缩放到 500/1000，CJK 保持 1000，终端里 1 个 CJK 正好占 2 个拉丁格。
-
-- 与上一版相比：base 从 Nerd Font Mono 换成 Nerd Font，拉丁不再占满整格；family 改名为 JBWenKaiMonoNerdFont，文件名前缀 JBWenKaiMonoNF；不再提供 NFM 变体，旧的 NFM 资产留在之前的 tag。"
+            --notes "JetBrains Mono Nerd Font + LXGW WenKai Mono（LXGW $LXGW_VERSION / Nerd Fonts $NERD_VERSION），8 个字重，拉丁与 Nerd 图标 500/1000、CJK 1000。"
