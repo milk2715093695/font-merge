@@ -2,7 +2,7 @@
 
 用 overlay 字体补上 base 缺失的码位，产出一份合并字体的小工具。
 
-与具体字体相关的值在 `presets/<name>.toml`。仓库自带一个生产用例：JetBrainsMono NFM + LXGWWenKaiMono → `JBWenKaiMonoNFM`。
+与具体字体相关的值在 `presets/<name>.toml`。仓库自带一个生产用例：JetBrainsMono Nerd Font + LXGWWenKaiMono → `JBWenKaiMonoNF`。
 
 ## 使用方式
 
@@ -12,9 +12,11 @@
 fontforge -lang=py -script build_ff.py --preset presets/jbwenkai.toml --out build
 uv sync
 uv run fix_names.py --manifest build/manifest.json
+uv run fit_grid.py --manifest build/manifest.json --out build/scaled \
+    --base-scale 5/6 --fullwidth-patch
 ```
 
-`--fonts-dir` 覆盖源字体目录，`--out` 覆盖产物目录；产物与 `manifest.json` 默认在 `build/`。阶段 1 打印的 `lost=` 应为 0——base 的码位合并后一个不少。
+`--fonts-dir` 覆盖源字体目录，`--out` 覆盖产物目录；产物与 `manifest.json` 默认在 `build/`。阶段 1 打印的 `lost=` 应为 0——base 的码位合并后一个不少。其余参数见各脚本的 `--help`。
 
 ## 预设
 
@@ -27,33 +29,26 @@ base = "BaseFontMono-{style}.ttf"
 overlay = "OverlayFontMono-{style}.ttf"
 
 [output]
-family = "Merged NFM"                           # name id1 / id16
-full_name = "Merged Nerd Font Mono"             # id4
+family = "Merged NF"                            # name id1 / id16
+full_name = "Merged Nerd Font"                  # id4
 postscript = "Merged"                           # id6
-file = "MergedNerdFontMono-{style}.ttf"
+file = "MergedNerdFont-{style}.ttf"
 version = "Version 1.000; OverlayFont 1.000"
 copyright_append = "Merged with OverlayFont (OFL) for CJK coverage."
 
 [[styles]]
 style = "Regular"
 weight = 400
+
+[[styles]]
+style = "Bold"
+weight = 700
+overlay_style = "Medium"                        # 中文没有 Bold，落到最接近的 Medium
 ```
 
-- `{style}` 在 `base` / `overlay` / `file` 中展开；`Regular` 不带样式后缀，其余字重自动加 `<style>`。
+- `{style}` 在 `base` / `file` 中展开；`overlay` 展开成 `overlay_style`，缺省等于 `style`。base 与 overlay 的字重档数可以不同（JetBrains Mono 8 档、霞鹜文楷 Mono 3 档）。
+- `Regular` 不带样式后缀，其余字重自动加 `<style>`。
 - `[sources].dirs` 与 `base` / `overlay` 的相对路径按预设文件所在目录解析；`out_dir` / `--out` 按当前工作目录解析。
-
-## 可选：网格缩放
-
-`fit_grid.py` 接受两个独立系数，默认 1.0（原样）：
-
-```bash
-uv run fit_grid.py --manifest build/manifest.json --out build/grid \
-    --base-scale 5/6 --fullwidth-patch --snap     # 拉丁缩到 500
-uv run fit_grid.py --manifest build/manifest.json --out build/grid-cjk \
-    --overlay-scale 6/5 --snap                    # 全角扩到 1200
-```
-
-报告写入 `<out>/fit.json`。
 
 ## 许可
 

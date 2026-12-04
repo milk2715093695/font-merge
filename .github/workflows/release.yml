@@ -13,6 +13,9 @@ permissions:
 env:
   LXGW_VERSION: v1.530
   NERD_VERSION: v3.5.1
+  # JetBrains Mono 的全部 upright 字重；中文按 presets/jbwenkai.toml 映射到 Light/Regular/Medium
+  STYLES: Thin ExtraLight Light Regular Medium SemiBold Bold ExtraBold
+  CJK_STYLES: Light Regular Medium
 
 jobs:
   build:
@@ -23,15 +26,15 @@ jobs:
       - name: download fonts
         run: |
           mkdir -p fonts
-          for s in Light Regular Medium; do
+          for s in $CJK_STYLES; do
             curl -fL --retry 3 -o "fonts/LXGWWenKaiMono-$s.ttf" \
               "https://github.com/lxgw/LxgwWenKai/releases/download/$LXGW_VERSION/LXGWWenKaiMono-$s.ttf"
           done
           curl -fL --retry 3 -o /tmp/jetbrains.zip \
             "https://github.com/ryanoasis/nerd-fonts/releases/download/$NERD_VERSION/JetBrainsMono.zip"
           unzip -q -o /tmp/jetbrains.zip -d /tmp/jetbrains
-          for s in Light Regular Medium; do
-            cp "/tmp/jetbrains/JetBrainsMonoNerdFontMono-$s.ttf" fonts/
+          for s in $STYLES; do
+            cp "/tmp/jetbrains/JetBrainsMonoNerdFont-$s.ttf" fonts/
           done
 
       - name: install fontforge
@@ -50,15 +53,21 @@ jobs:
       - name: normalize names
         run: uv sync --frozen && uv run fix_names.py --manifest build/manifest.json
 
+      - name: scale latin to 500
+        run: |
+          uv run fit_grid.py --manifest build/manifest.json --out build/scaled \
+            --base-scale 5/6 --fullwidth-patch | tee phase3.log
+          ! grep -q 'patched=\[\]' phase3.log
+
       - name: checksums
-        run: cd build && sha256sum JBWenKai*.ttf > SHA256SUMS
+        run: cd build/scaled && sha256sum JBWenKai*.ttf > SHA256SUMS
 
       - uses: actions/upload-artifact@v7
         with:
           name: fonts
           path: |
-            build/JBWenKai*.ttf
-            build/SHA256SUMS
+            build/scaled/JBWenKai*.ttf
+            build/scaled/SHA256SUMS
 
       - name: publish
         env:
@@ -67,6 +76,10 @@ jobs:
           tag="${{ inputs.tag }}"
           [ -n "$tag" ] || tag="v$(date -u +%Y.%m.%d)"
           gh release create "$tag" \
-            build/JBWenKai*.ttf build/SHA256SUMS LICENSES/*.txt \
+            build/scaled/JBWenKai*.ttf build/scaled/SHA256SUMS LICENSES/*.txt \
             --title "$tag" \
-            --notes "JetBrains Mono Nerd Font Mono + LXGW WenKai Mono（LXGW $LXGW_VERSION / Nerd Fonts $NERD_VERSION），仅补缺失码位，base 字形与度量不变。"
+            --notes "JetBrains Mono Nerd Font + LXGW WenKai Mono（LXGW $LXGW_VERSION / Nerd Fonts $NERD_VERSION），8 个字重：Thin/ExtraLight/Light/Regular/Medium/SemiBold/Bold/ExtraBold。
+
+拉丁与 Nerd 图标缩放到 500/1000，CJK 保持 1000，终端里 1 个 CJK 正好占 2 个拉丁格。
+
+- 与上一版相比：base 从 Nerd Font Mono 换成 Nerd Font，拉丁不再占满整格；family 改名为 JBWenKaiMonoNerdFont，文件名前缀 JBWenKaiMonoNF；不再提供 NFM 变体，旧的 NFM 资产留在之前的 tag。"

@@ -1,6 +1,7 @@
-"""阶段 3（可选）：按来源缩放合并字体，用来对齐终端网格或补偿字重。
+"""阶段 3：按来源缩放合并字体，用来对齐终端网格或补偿字重。
 
 字形归属按名字判断：出现在 base 字体 glyph order 里的算 base，其余算 overlay。
+base 里 Nerd Font 图标的 advance 也是 600（只是轮廓溢出格宽），所以跟拉丁一起缩放。
 advance、left side bearing、GPOS 锚点与轮廓一起缩放；被缩放的字形如果带 TrueType
 指令，hinting 会整体清掉。
 
@@ -11,6 +12,7 @@ advance、left side bearing、GPOS 锚点与轮廓一起缩放；被缩放的字
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -180,12 +182,11 @@ def strip_hints(font: TTFont) -> int:
 def snap_advances(font: TTFont) -> int:
     """把接近整格的 advance 吸附到整格并保持视觉居中，返回吸附数量。
 
-    整格取 cmap 覆盖字形里最小的正 advance；偏差超过 SNAP_TOLERANCE 的不动。
+    整格取空格宽度，偏差超过 SNAP_TOLERANCE 的不动。
     """
 
     hmtx = font["hmtx"]
-    cmap = font.getBestCmap()
-    cell = min(hmtx[name][0] for name in cmap.values() if hmtx[name][0] > 0)
+    cell = hmtx[font.getBestCmap()[0x20]][0]
 
     snapped = 0
     for name in font.getGlyphOrder():
@@ -239,13 +240,13 @@ def scale_font(
     if plan or snapped:
         refresh_metrics(font)
 
-    widths = [hmtx[name][0] for name in font.getGlyphOrder()]
+    widths = Counter(hmtx[name][0] for name in font.getBestCmap().values())
     return {
         "scaled_glyphs": len(plan),
         "anchors_scaled": anchors,
         "snapped_glyphs": snapped,
         "hints_cleared": hints_cleared,
-        "advance_histogram": {str(adv): widths.count(adv) for adv in sorted(set(widths))},
+        "advance_histogram": {str(adv): n for adv, n in sorted(widths.items())},
     }
 
 
@@ -308,6 +309,8 @@ def main() -> None:
     manifest = manifest_io.load(args.manifest.resolve())
     source_dir = manifest_io.output_dir(manifest)
     out_dir = args.out.expanduser().resolve()
+    if out_dir == source_dir:
+        raise SystemExit(f"--out 不能是产物目录本身：{out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     report: list[dict[str, object]] = []

@@ -1,29 +1,58 @@
-# JBWenKai：JetBrainsMono Nerd Font Mono 为基底，叠 LXGW WenKai Mono 的 CJK。
+# JBWenKai：JetBrainsMono Nerd Font 为基底，叠 LXGW WenKai Mono 的 CJK。
+# 字重对齐 JetBrains Mono 的 8 档 upright；中文只有 3 档，按最接近字重映射。
 name = "jbwenkai"
 
 out_dir = "build"
 
 [sources]
 dirs = ["~/Library/Fonts"]
-base = "JetBrainsMonoNerdFontMono-{style}.ttf"
+base = "JetBrainsMonoNerdFont-{style}.ttf"
 overlay = "LXGWWenKaiMono-{style}.ttf"
 
 [output]
-family = "JBWenKaiMonoNFM"
-full_name = "JBWenKaiMonoNFM"
-postscript = "JBWenKaiMonoNFM"
-file = "JBWenKaiMonoNFM-{style}.ttf"
+family = "JBWenKaiMonoNerdFont"
+full_name = "JBWenKaiMonoNerdFont"
+postscript = "JBWenKaiMonoNerdFont"
+file = "JBWenKaiMonoNF-{style}.ttf"
 version = "Version 2.304; NerdFonts 3.5.1; LXGWWenKaiMono 1.530"
-copyright_append = "Modified 2026: CJK glyphs merged from LXGW WenKai Mono."
+copyright_append = "Modified 2026: Latin scaled to half width (500/1000 units); CJK glyphs merged from LXGW WenKai Mono."
+
+[[styles]]
+style = "Thin"
+weight = 100
+overlay_style = "Light"
+
+[[styles]]
+style = "ExtraLight"
+weight = 200
+overlay_style = "Light"
 
 [[styles]]
 style = "Light"
 weight = 300
+overlay_style = "Light"
 
 [[styles]]
 style = "Regular"
 weight = 400
+overlay_style = "Regular"
 
 [[styles]]
 style = "Medium"
 weight = 500
+overlay_style = "Medium"
+
+[[styles]]
+style = "SemiBold"
+weight = 600
+overlay_style = "Medium"
+
+[[styles]]
+style = "Bold"
+weight = 700
+overlay_style = "Medium"
+
+[[styles]]
+style = "ExtraBold"
+weight = 800
+overlay_style = "Medium"

@@ -13,9 +13,11 @@ from fontTools.ttLib import TTFont
 
 import manifest as manifest_io
 
-# 清掉 italic/bold/regular 旧位，REGULAR(bit6) 只给 400 那档
-FS_SELECTION_KEEP = ~0b1000011
+# 清掉 italic/bold/regular 旧位，再按字重重新声明：400 是 regular，700 及以上是 bold
+FS_SELECTION_KEEP = ~0b1100011
 FS_SELECTION_REGULAR = 0b1000000
+FS_SELECTION_BOLD = 0b100000
+MAC_STYLE_BOLD = 0b1
 WINDOWS_UNICODE_BMP = (3, 1, 0x409)
 MAC_ROMAN = (1, 0, 0)
 
@@ -55,10 +57,14 @@ def normalize(
 
         os2 = font["OS/2"]
         os2.usWeightClass = weight_class
+        is_bold = weight_class >= 700
         os2.fsSelection = os2.fsSelection & FS_SELECTION_KEEP
         if weight_class == 400:
             os2.fsSelection |= FS_SELECTION_REGULAR
-        font["head"].macStyle = 0
+        elif is_bold:
+            os2.fsSelection |= FS_SELECTION_BOLD
+        # macStyle 的 bold 位要与 fsSelection 一致，否则 macOS 认不出粗体
+        font["head"].macStyle = MAC_STYLE_BOLD if is_bold else 0
 
         font.save(dst)
 

@@ -4,3 +4,5 @@ compare.png
 .venv/
 __pycache__/
 .DS_Store
+/taskbooks/
+/.taskbook-backups/

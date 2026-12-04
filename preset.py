@@ -15,6 +15,7 @@ DEFAULT_PRESET = Path("presets/jbwenkai.toml")
 class StyleSpec:
     style: str
     weight: int
+    overlay_style: str
     base: Path
     overlay: Path
 
@@ -83,15 +84,18 @@ def load(
     dirs = [_expand(str(item), preset_dir) for item in sources["dirs"]]
     search_dirs = (*extra_search_dirs, *dirs)
 
-    styles = tuple(
-        StyleSpec(
-            style=item["style"],
+    def style_spec(item: dict[str, object]) -> StyleSpec:
+        style = str(item["style"])
+        overlay_style = str(item.get("overlay_style", style))
+        return StyleSpec(
+            style=style,
             weight=int(item["weight"]),
-            base=_resolve_source(sources["base"], item["style"], search_dirs),
-            overlay=_resolve_source(sources["overlay"], item["style"], search_dirs),
+            overlay_style=overlay_style,
+            base=_resolve_source(sources["base"], style, search_dirs),
+            overlay=_resolve_source(sources["overlay"], overlay_style, search_dirs),
         )
-        for item in data["styles"]
-    )
+
+    styles = tuple(style_spec(item) for item in data["styles"])
 
     output = data["output"]
     return Preset(
