@@ -2,18 +2,27 @@
 
 用 overlay 字体补上 base 缺失的码位，产出一份合并字体的小工具。
 
-与具体字体相关的值在 `presets/<name>.toml`。仓库自带一个生产用例：JetBrainsMono Nerd Font + LXGWWenKaiMono → `JBWenKaiMonoNF`。
+与具体字体相关的值在 `presets/<name>.toml`。仓库自带两个生产预设：`jbwenkai` 把拉丁与 Nerd 图标缩到 500、CJK 保持 1000，产出 `JBWenKaiMonoNF`；`jbwenkai-noscale` 不缩放，拉丁 600、CJK 1000，产出 `JBWenKaiNF`。
 
 ## 使用方式
 
 依赖 fontforge 在 PATH、Python ≥ 3.10（uv 管理）。阶段 1 跑在 fontforge 自带的解释器里，其余用 uv 环境：
 
 ```bash
-fontforge -lang=py -script build_ff.py --preset presets/jbwenkai.toml --out build
+# 缩放版：一个 CJK 占两个拉丁格
+fontforge -lang=py -script build_ff.py --preset presets/jbwenkai.toml \
+    --out build
 uv sync
 uv run fix_names.py --manifest build/manifest.json
 uv run fit_grid.py --manifest build/manifest.json --out build/scaled \
     --base-scale 5/6 --fullwidth-patch
+
+# 原样拼接：拉丁 600、CJK 1000
+fontforge -lang=py -script build_ff.py --preset presets/jbwenkai-noscale.toml \
+    --out build/plain-raw
+uv run fix_names.py --manifest build/plain-raw/manifest.json
+uv run fit_grid.py --manifest build/plain-raw/manifest.json --out build/plain \
+    --fullwidth-patch
 ```
 
 `--fonts-dir` 覆盖源字体目录，`--out` 覆盖产物目录；产物与 `manifest.json` 默认在 `build/`。阶段 1 打印的 `lost=` 应为 0——base 的码位合并后一个不少。其余参数见各脚本的 `--help`。

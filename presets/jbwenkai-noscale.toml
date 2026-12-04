@@ -1,0 +1,58 @@
+# JBWenKai：JetBrainsMono Nerd Font 为基底，叠 LXGW WenKai Mono 的 CJK。
+# 与 jbwenkai.toml 相同，但不缩放：拉丁 600、CJK 1000，两个字体都保持原有度量。
+name = "jbwenkai-noscale"
+
+out_dir = "build/plain-raw"
+
+[sources]
+dirs = ["~/Library/Fonts"]
+base = "JetBrainsMonoNerdFont-{style}.ttf"
+overlay = "LXGWWenKaiMono-{style}.ttf"
+
+[output]
+family = "JBWenKaiNerdFont"
+full_name = "JBWenKaiNerdFont"
+postscript = "JBWenKaiNerdFont"
+file = "JBWenKaiNF-{style}.ttf"
+version = "Version 2.304; NerdFonts 3.5.1; LXGWWenKaiMono 1.530"
+copyright_append = "Modified 2026: CJK glyphs merged from LXGW WenKai Mono."
+
+[[styles]]
+style = "Thin"
+weight = 100
+overlay_style = "Light"
+
+[[styles]]
+style = "ExtraLight"
+weight = 200
+overlay_style = "Light"
+
+[[styles]]
+style = "Light"
+weight = 300
+overlay_style = "Light"
+
+[[styles]]
+style = "Regular"
+weight = 400
+overlay_style = "Regular"
+
+[[styles]]
+style = "Medium"
+weight = 500
+overlay_style = "Medium"
+
+[[styles]]
+style = "SemiBold"
+weight = 600
+overlay_style = "Medium"
+
+[[styles]]
+style = "Bold"
+weight = 700
+overlay_style = "Medium"
+
+[[styles]]
+style = "ExtraBold"
+weight = 800
+overlay_style = "Medium"

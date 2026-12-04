@@ -59,15 +59,33 @@ jobs:
             --base-scale 5/6 --fullwidth-patch | tee phase3.log
           ! grep -q 'patched=\[\]' phase3.log
 
+      - name: merge (unscaled)
+        run: |
+          fontforge -lang=py -script build_ff.py --preset presets/jbwenkai-noscale.toml \
+            --fonts-dir fonts --out build/plain-raw | tee phase1-plain.log
+          ! grep -q 'lost=[1-9]' phase1-plain.log
+
+      - name: normalize names (unscaled)
+        run: uv run fix_names.py --manifest build/plain-raw/manifest.json
+
+      - name: patch fullwidth (unscaled)
+        run: |
+          uv run fit_grid.py --manifest build/plain-raw/manifest.json --out build/plain \
+            --fullwidth-patch | tee phase3-plain.log
+          ! grep -q 'patched=\[\]' phase3-plain.log
+
       - name: checksums
-        run: cd build/scaled && sha256sum JBWenKai*.ttf > SHA256SUMS
+        run: |
+          (cd build/scaled && sha256sum JBWenKaiMonoNF-*.ttf) > build/SHA256SUMS
+          (cd build/plain && sha256sum JBWenKaiNF-*.ttf) >> build/SHA256SUMS
 
       - uses: actions/upload-artifact@v7
         with:
           name: fonts
           path: |
-            build/scaled/JBWenKai*.ttf
-            build/scaled/SHA256SUMS
+            build/scaled/JBWenKaiMonoNF-*.ttf
+            build/plain/JBWenKaiNF-*.ttf
+            build/SHA256SUMS
 
       - name: publish
         env:
@@ -76,6 +94,6 @@ jobs:
           tag="${{ inputs.tag }}"
           [ -n "$tag" ] || tag="v$(date -u +%Y.%m.%d)"
           gh release create "$tag" \
-            build/scaled/JBWenKai*.ttf build/scaled/SHA256SUMS LICENSES/*.txt \
+            build/scaled/JBWenKaiMonoNF-*.ttf build/plain/JBWenKaiNF-*.ttf build/SHA256SUMS LICENSES/*.txt \
             --title "$tag" \
-            --notes "JetBrains Mono Nerd Font + LXGW WenKai Mono（LXGW $LXGW_VERSION / Nerd Fonts $NERD_VERSION），8 个字重，拉丁与 Nerd 图标 500/1000、CJK 1000。"
+            --notes "JetBrains Mono Nerd Font + LXGW WenKai Mono（LXGW $LXGW_VERSION / Nerd Fonts $NERD_VERSION）；JBWenKaiMonoNerdFont 8 档，拉丁与图标 500、CJK 1000；JBWenKaiNerdFont 8 档，原样拼接，拉丁与图标 600、CJK 1000。"
